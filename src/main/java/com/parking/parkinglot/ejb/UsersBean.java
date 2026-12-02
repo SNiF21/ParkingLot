@@ -46,6 +46,13 @@ public class UsersBean {
         return userDtos;
     }
 
+    public UserDto findById(Long userId) {
+        LOG.info("findById");
+
+        User user = entityManager.find(User.class, userId);
+        return new UserDto(user.getId(), user.getUsername(), user.getEmail());
+    }
+
     public void createUser(String username, String email, String password, Collection<String> groups) {
         LOG.info("createUser");
 
@@ -55,6 +62,17 @@ public class UsersBean {
         newUser.setPassword(passwordBean.convertToSha256(password));
         entityManager.persist(newUser);
         assignGroupsToUser(username, groups);
+    }
+
+    public void updateUser(Long userId, String username, String email, String password) {
+        LOG.info("updateUser");
+
+        User user = entityManager.find(User.class, userId);
+        user.setUsername(username);
+        user.setEmail(email);
+        if (password != null && !password.isEmpty()) {
+            user.setPassword(passwordBean.convertToSha256(password));
+        }
     }
 
     private void assignGroupsToUser(String username, Collection<String> groups) {
